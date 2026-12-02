@@ -1,20 +1,26 @@
 # Growth and Quality in U.S. Equity Investing
 
-An empirical study of whether financial quality helps distinguish sustainable growth from financially weak expansion in U.S. equities over **1990–2025**.
+An end-to-end quantitative equity research project testing whether financial quality improves growth-stock selection and adds value beyond standalone quality and standard risk factors.
 
-The project combines Growth–Quality portfolio sorts, transaction-cost analysis, valuation screens, Fama–MacBeth regressions, and factor-spanning tests. Quality improves average growth-portfolio returns in the sample, but the interaction evidence is sensitive to weighting and period. The quality-within-growth spread has no significant incremental alpha after controlling for standalone quality.
+**Research scope:** 432 monthly return observations from 1990–2025 and 632,313 eligible stock-month observations in the recorded project run.
 
-[Research report](docs/report.pdf) · [Presentation PDF](docs/presentation.pdf) · [PowerPoint slides](docs/presentation.pptx) · [Research notebook](notebooks/growth_quality_investing.ipynb) · [Open in Colab](https://colab.research.google.com/github/Gengmeng-ye/growth-quality-investing/blob/main/notebooks/growth_quality_investing.ipynb)
+**Tools:** Python, SQL, pandas, NumPy, statsmodels, WRDS, and Jupyter.
 
-## Research question
+[View notebook](notebooks/growth_quality_investing.ipynb) · [Read report](docs/report.pdf) · [View presentation](docs/presentation.pdf) · [Open in Colab](https://colab.research.google.com/github/Gengmeng-ye/growth-quality-investing/blob/main/notebooks/growth_quality_investing.ipynb)
 
-Does financial quality improve growth-stock selection, and is the quality premium larger among high-growth firms than among low-growth firms? Do the resulting spreads add alpha beyond standard factors and standalone quality?
+The notebook includes saved aggregate results and figures, so the research can be reviewed without a WRDS account. Regenerating the analysis requires authorized data access.
 
-Growth is three-year revenue CAGR. Quality averages signed monthly standardized measures of operating profitability, operating cash flow margins, ROA stability, and leverage. Growth is excluded from the quality score. Independent monthly tercile sorts form nine portfolios.
+## Main findings
 
-## Selected findings
+- **Portfolio selection:** the quality screen raises the value-weighted growth portfolio's annualized arithmetic mean from **13.29% to 14.06%**, but Sharpe changes only from **0.54 to 0.55** and maximum drawdown worsens.
+- **Implementation costs:** at a one-sided trading cost of 50 bps, the quality-within-growth long–short spread falls to **0.51% per year under value weighting** and **−0.38% under equal weighting**.
+- **Incremental value:** after controlling for FF5, momentum, and standalone quality, the value-weighted quality-within-growth long–short alpha is **0.40% per year, t = 0.30**. The tests do not establish significant incremental alpha for that spread.
 
-Gross portfolio performance, January 1990–December 2025:
+The Growth–Quality interaction is also sensitive to weighting, functional form, and sample period. The results distinguish a useful stock-selection signal from evidence for a separate alpha source.
+
+### Portfolio comparison
+
+Gross performance, January 1990–December 2025:
 
 | Value-weighted portfolio | Annualized arithmetic mean | Sharpe ratio | Maximum drawdown |
 |---|---:|---:|---:|
@@ -23,26 +29,29 @@ Gross portfolio performance, January 1990–December 2025:
 | Standalone quality, Q3 | 12.24% | 0.63 | −54.40% |
 | CRSP market | 11.00% | 0.55 | −51.48% |
 
-- The quality screen raises the value-weighted growth portfolio's average annual return by approximately 0.77 percentage points, with little Sharpe improvement and a deeper maximum drawdown.
-- The equal-weighted interaction spread is 0.297% per month (six-lag Newey–West p = 0.020); the value-weighted interaction is not significant (p = 0.370).
-- At a one-sided trading cost of 50 bps, the quality-within-growth long–short spread falls to 0.51% per year under value weighting and −0.38% under equal weighting.
-- Adding standalone quality to FF5 + momentum reduces the value-weighted quality-within-growth alpha to 0.40% per year (t = 0.30).
+Annualized arithmetic mean is 12 times the average monthly return, not CAGR. Sharpe ratios use monthly excess returns. Results are measured before trading costs unless otherwise stated.
 
 ![Quality premiums across growth groups](assets/quality_premia.png)
 
+## Research workflow
+
+| Stage | Implemented analysis |
+|---|---|
+| Data preparation | SQL extraction of CRSP CIZ, Compustat, and CCM data; historical identifier linking; accounting-availability lags; sample and missing-data checks |
+| Signal construction | Three-year revenue CAGR; a financial-quality composite from profitability, cash flow, ROA stability, and leverage; monthly winsorization and standardization |
+| Portfolio backtesting | Independent monthly 3 × 3 sorts; value- and equal-weighted portfolios; growth, quality, and market benchmarks; forward-return alignment |
+| Implementation analysis | Turnover from return-drifted holdings; 10/25/50 bps trading costs; long-only and long–short comparisons; valuation screens within quality-growth stocks |
+| Statistical validation | Fama–MacBeth regressions; characteristic controls and industry fixed effects; CAPM, FF3/FF5 plus momentum; spanning tests against standalone quality |
+| Robustness | Industry-adjusted signals, missing-return conventions, market-cap weighted regressions, and subperiod analysis |
+
+See [methodology and interpretation](docs/methodology.md) for definitions, timing conventions, diagnostics, and the boundaries of the findings.
+
+<details>
+<summary>Cumulative returns and drawdowns</summary>
+
 ![Cumulative returns and drawdowns](assets/cumulative_returns_and_drawdowns.png)
 
-## Repository structure
-
-```text
-notebooks/growth_quality_investing.ipynb   Research workflow and recorded aggregate results
-docs/report.pdf                          Research report
-docs/presentation.pdf                    Presentation for viewing
-docs/presentation.pptx                   Editable presentation
-docs/data_access.md                      Data sources and reproduction instructions
-assets/                                  Selected aggregate research figures
-requirements.txt                         Python dependencies
-```
+</details>
 
 ## Run the analysis
 
@@ -55,30 +64,27 @@ python -m pip install -r requirements.txt
 python -m jupyter lab notebooks/growth_quality_investing.ipynb
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` before installing dependencies.
+Run all cells in order. Authorized WRDS access to CRSP, Compustat, and CCM, plus an internet connection, is required. The workflow creates its own `Data/` inputs and `results/` outputs; pre-existing portfolio return files are not required for a full run.
 
-Run the notebook from the first code cell. The WRDS connection prompts for credentials. Authorized CRSP/Compustat access and an internet connection are required. The notebook downloads the source data, builds signals and the stock-month panel, calculates portfolio returns, and runs the regressions. It creates `Data/` and `results/` automatically; no previously generated result files are required when running the full workflow.
+See [data access and reproduction](docs/data_access.md) for Windows/Colab setup, data sources, and reproducibility details. Licensed datasets and stock-level panels are not distributed.
 
-In Colab, first install the packages listed in `requirements.txt`, then run the notebook from the top. If opened without cloning the repository, generated folders use the Colab working directory.
+## Research scope and limitations
 
-The public notebook retains the project's recorded aggregate outputs. It has not been rerun against WRDS as part of repository packaging. Stock-level record previews and the saved WRDS login transcript have been removed; `SHOW_STOCK_LEVEL_PREVIEWS` is disabled by default. Data paths have been made relative to the project root without changing the financial calculations.
+This is a historical research study. It does not establish a live or out-of-sample trading edge. Interpretation depends on missing-return assumptions, accounting-data revisions, transaction-cost assumptions, and exploratory specifications. Exact historical package builds and data releases are not locked. The [methodology notes](docs/methodology.md#limitations-and-further-validation) separate completed analysis from further validation.
 
-## Data access and reproducibility
+## Repository guide
 
-CRSP CIZ, Compustat, and CCM data are accessed through WRDS. Monthly factors and industry definitions come from Kenneth French's Data Library. **Downloaded datasets, stock-level panels, data ZIP files, and personal peer evaluations are excluded from this repository.** Obtain vendor data through your institution's authorized access. See [data access instructions](docs/data_access.md).
-
-The dependencies are listed with minimum versions, rather than an exact historical environment lock. WRDS records can be revised and factor releases can change, so a later download may differ from the archived project run. No forward or out-of-sample validation is claimed.
-
-## Interpretation and limitations
-
-- Portfolio calculations retain formation weights and assign zero to missing next-month outcomes; stock-level Fama–MacBeth regressions exclude missing outcomes. Neither approach recovers missing exit returns.
-- Portfolio mean tests use six Newey–West lags. Section 15 uses twelve lags with a small-sample correction.
-- Trading-cost scenarios exclude stock borrowing fees and additional financing charges.
-- Rank-based and tercile regression diagnostics are exploratory, and significance tests are unadjusted for multiple comparisons.
-- Lagged Compustat data are not guaranteed to be historical data vintages; restatements can affect the analysis.
+| Material | Location |
+|---|---|
+| Research notebook and saved aggregate results | [Notebook](notebooks/growth_quality_investing.ipynb) |
+| Full report | [Report PDF](docs/report.pdf) |
+| Presentation | [PDF](docs/presentation.pdf), [PowerPoint](docs/presentation.pptx) |
+| Research design and limitations | [Methodology](docs/methodology.md) |
+| Data sources and execution instructions | [Data access](docs/data_access.md) |
+| Python dependencies | [requirements.txt](requirements.txt) |
 
 ## Team and project origin
 
 **Gengmeng Ye · Ruida Liu · Boyang Miao**
 
-Developed as the Group H final project for **USC FBE 551, Fall 2026**. The original team attribution is retained in the notebook, report, and presentation.
+Developed as the Group H final project for **USC FBE 551, Fall 2026**. Team attribution is retained in the notebook, report, and presentation.
