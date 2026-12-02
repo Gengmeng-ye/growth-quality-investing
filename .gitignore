@@ -1,0 +1,31 @@
+# Local course originals and submission packages
+/FBE551_*
+*.zip
+*.parquet
+*Peer_Evaluation*
+~$*
+
+# Downloaded data and regenerated analysis outputs
+/Data/
+/results/
+/notebooks/Data/
+/notebooks/results/
+*.csv
+*.sas7bdat
+*.dta
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+.pgpass
+.netrc
+.venv/
+venv/
+
+# Notebook and operating-system files
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

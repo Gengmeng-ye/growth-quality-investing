@@ -1,0 +1,8 @@
+numpy>=1.26
+pandas>=2.2
+pyarrow>=14
+matplotlib>=3.8
+wrds>=3.2
+statsmodels>=0.14
+ipython>=8
+jupyterlab>=4
